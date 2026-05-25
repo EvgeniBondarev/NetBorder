@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "NetBorder",
+  "version": "2.4.1",
+  "description": "Внешний трафик — на виду",
+  "icons": {
+    "16": "public/icons/icon-16.png",
+    "32": "public/icons/icon-32.png",
+    "48": "public/icons/icon-48.png",
+    "128": "public/icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "NetBorder — Внешний трафик — на виду",
+    "default_icon": {
+      "16": "public/icons/icon-neutral-16.png",
+      "32": "public/icons/icon-neutral-32.png",
+      "48": "public/icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.ts",
+    "type": "module"
+  },
+  "options_page": "src/options/index.html",
+  "permissions": ["storage", "webRequest", "webNavigation", "alarms", "tabs", "notifications"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/traffic-collector.ts", "src/content/banner.ts"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://music.youtube.com/*",
+        "https://www.youtube-nocookie.com/*"
+      ],
+      "js": ["src/content/media-hook-main.ts"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "public/icons/icon-domestic-16.png",
+        "public/icons/icon-domestic-32.png",
+        "public/icons/icon-foreign-16.png",
+        "public/icons/icon-foreign-32.png",
+        "public/icons/icon-neutral-16.png",
+        "public/icons/icon-neutral-32.png",
+        "public/icons/icon-alert-16.png",
+        "public/icons/icon-alert-32.png",
+        "public/icons/icon-alert-48.png"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

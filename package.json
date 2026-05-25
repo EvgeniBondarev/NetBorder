@@ -1,0 +1,27 @@
+{
+  "name": "netborder",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run generate-icons && tsc --noEmit && vite build && cp -R public/icons dist/public/icons",
+    "preview": "vite preview",
+    "download-geo": "node scripts/download-geolite.mjs",
+    "build-geo": "node scripts/build-geo-json.mjs",
+    "verify-geo": "node scripts/verify-maxmind.mjs",
+    "verify-dns": "node scripts/verify-dns.mjs",
+    "generate-icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.14"
+  },
+  "dependencies": {
+    "@types/chrome": "^0.1.42",
+    "chart.js": "^4.5.1"
+  }
+}

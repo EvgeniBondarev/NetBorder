@@ -1,0 +1,36 @@
+# Секреты и локальная конфигурация
+.env
+.env.*
+!.env.example
+
+# Зависимости и сборка
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# TypeScript / Vite
+*.tsbuildinfo
+
+# GeoLite2: скачивание и сборка локально (npm run download-geo && npm run build-geo)
+public/geo/*.mmdb
+public/geo/*.tar.gz
+public/geo/*.zip
+public/geo/GeoLite2-*/
+public/geo/ip-geo.json
+public/geo/ip-asn.json
+
+# Дубликаты скриншотов (в README — banner-site.png, popup.png, options.png)
+img/Снимок*.png
+
+# Логи
+*.log
+npm-debug.log*

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NetBorder — Личный кабинет</title>
+  </head>
+  <body class="min-h-screen pb-10">
+    <div class="max-w-3xl mx-auto px-5 py-8">
+      <header class="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-bold text-[#FF4E00] tracking-tight">NetBorder</h1>
+          <p class="text-sm text-[#9a9a9a] mt-1">Личный кабинет</p>
+        </div>
+        <button
+          id="refresh-btn"
+          type="button"
+          class="rounded-xl border border-[#3d3d40] px-3 py-2 text-sm text-[#9a9a9a] hover:border-[#FF4E00] hover:text-[#FF4E00] transition"
+          title="Обновить данные"
+        >
+          ↻ Обновить
+        </button>
+      </header>
+
+      <p id="updated-at" class="text-xs text-[#6a6a6a] -mt-4 mb-1">Загрузка…</p>
+      <p id="autosave-hint" class="text-[10px] text-[#6a6a6a] mb-5 hidden">Изменения сохраняются автоматически</p>
+
+      <!-- Сводка сегодня -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="rounded-2xl bg-[#2a2a2c] p-4 border border-[#3d3d40]/40">
+          <div id="today-internal-label" class="text-xs text-[#9a9a9a] mb-1">Сегодня · домашний</div>
+          <div id="today-internal" class="text-xl font-semibold text-[#00CC66] tabular-nums">—</div>
+        </div>
+        <div class="rounded-2xl bg-[#2a2a2c] p-4 border border-[#3d3d40]/40">
+          <div class="text-xs text-[#9a9a9a] mb-1">Сегодня · внешний</div>
+          <div id="today-external" class="text-xl font-semibold text-[#FF4E00] tabular-nums">—</div>
+        </div>
+        <div class="rounded-2xl bg-[#2a2a2c] p-4 border border-[#3d3d40]/40">
+          <div class="text-xs text-[#9a9a9a] mb-1">Лимит внешнего</div>
+          <div id="today-limit-pct" class="text-xl font-semibold tabular-nums">—</div>
+          <div class="h-1.5 rounded-full bg-[#1A1A1B] mt-2 overflow-hidden">
+            <div id="today-limit-bar" class="h-full rounded-full bg-gradient-to-r from-[#00CC66] to-[#FF4E00] transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Настройки -->
+      <section class="rounded-2xl bg-[#2a2a2c] p-5 mb-5 border border-[#3d3d40]/40">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-sm font-medium text-[#e8e8e8]">Настройки</h2>
+          <span id="save-status" class="text-[10px] text-[#00CC66] opacity-0 transition-opacity duration-300">Сохранено</span>
+        </div>
+
+        <label class="block mb-5">
+          <span class="text-xs text-[#9a9a9a] mb-1.5 block">Домашняя страна</span>
+          <p class="text-[10px] text-[#6a6a6a] mb-2">
+            Трафик в эту страну считается внутренним. Остальные — внешние.
+          </p>
+          <select
+            id="home-country"
+            class="w-full rounded-xl bg-[#1A1A1B] border border-[#3d3d40]/60 text-sm text-[#e8e8e8] px-3 py-2.5 focus:border-[#FF4E00] focus:outline-none"
+          ></select>
+        </label>
+
+        <label class="flex items-center gap-3 mb-5 p-3 rounded-xl bg-[#1A1A1B]/50 cursor-pointer hover:bg-[#1A1A1B]/80 transition">
+          <input id="show-banner" type="checkbox" class="w-4 h-4 accent-[#FF4E00]" />
+          <span class="text-sm">Показывать баннер на внешних сайтах</span>
+        </label>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-[#9a9a9a]">Дневной лимит внешнего трафика</span>
+            <span id="limit-gb-label" class="font-semibold text-[#FF4E00]">15 ГБ</span>
+          </div>
+          <input id="limit-input" type="range" min="1" max="100" step="1" class="w-full accent-[#FF4E00]" />
+        </div>
+
+        <div>
+          <h3 class="text-xs text-[#9a9a9a] mb-2">Скрытые сайты</h3>
+          <p class="text-xs text-[#6a6a6a] mb-3">
+            Баннер не показывается на этих доменах. Удалите сайт, чтобы снова видеть предупреждение.
+          </p>
+          <ul id="ignored-list" class="space-y-2 max-h-44 overflow-y-auto"></ul>
+          <p id="ignored-empty" class="text-sm text-[#6a6a6a] py-4 text-center rounded-xl bg-[#1A1A1B]/40 hidden">
+            Нет скрытых сайтов
+          </p>
+        </div>
+      </section>
+
+      <!-- Статистика по странам -->
+      <section class="rounded-2xl bg-[#2a2a2c] p-5 mb-5 border border-[#3d3d40]/40">
+        <h2 class="text-sm font-medium text-[#e8e8e8] mb-1">Внешний трафик по странам</h2>
+        <p class="text-xs text-[#6a6a6a] mb-4">Сегодня, без домашней страны</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-[#9a9a9a] text-left text-xs border-b border-[#3d3d40]/50">
+                <th class="pb-2 pr-4 font-medium">Страна</th>
+                <th class="pb-2 pr-4 font-medium">Код</th>
+                <th class="pb-2 font-medium text-right">Объём</th>
+              </tr>
+            </thead>
+            <tbody id="country-body"></tbody>
+          </table>
+        </div>
+        <p id="country-empty" class="text-sm text-[#6a6a6a] py-6 text-center hidden">
+          Пока нет внешнего трафика с определённой страной
+        </p>
+      </section>
+
+      <!-- График -->
+      <section class="rounded-2xl bg-[#2a2a2c] p-5 mb-5 border border-[#3d3d40]/40">
+        <h2 class="text-sm font-medium text-[#e8e8e8] mb-1">Динамика внешнего трафика</h2>
+        <p class="text-xs text-[#6a6a6a] mb-4">Последние 30 дней</p>
+        <div class="h-52">
+          <canvas id="history-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Таблица -->
+      <section class="rounded-2xl bg-[#2a2a2c] p-5 mb-5 border border-[#3d3d40]/40 overflow-hidden">
+        <h2 class="text-sm font-medium text-[#e8e8e8] mb-4">История по дням</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-[#9a9a9a] text-left text-xs">
+                <th class="pb-3 font-medium">Дата</th>
+                <th class="pb-3 font-medium">Домашний</th>
+                <th class="pb-3 font-medium">Внешний</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="rounded-2xl bg-[#1A1A1B]/60 p-4 text-xs text-[#6a6a6a] leading-relaxed">
+        <strong class="text-[#9a9a9a]">Конфиденциальность.</strong>
+        Данные обрабатываются только на вашем устройстве. URL и IP не передаются третьим лицам.
+        Геолокация — локально (GeoLite2), если база установлена.
+      </footer>
+    </div>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-nb-danger: #ff4e00;
+  --color-nb-safe: #00cc66;
+  --color-nb-bg: #1a1a1b;
+  --color-nb-surface: #2a2a2c;
+  --color-nb-text: #e8e8e8;
+  --color-nb-muted: #9a9a9a;
+}
+
+body {
+  background-color: var(--color-nb-bg);
+  color: var(--color-nb-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  min-width: 320px;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+@keyframes nb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+body > * {
+  animation: nb-fade-in 0.35s ease-out;
+}
